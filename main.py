@@ -3,6 +3,8 @@ from dotenv import load_dotenv
 from google import genai
 import argparse
 from google.genai import types
+from prompts import *
+from call_functions import available_functions
 
 
 load_dotenv()
@@ -23,14 +25,17 @@ messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)]
 
 
 def main():
-    print("Hello from ai-agent!")
-
-    
     if not api_key:
         raise RuntimeError("key not found")
 
     response = client.models.generate_content(
-        model="gemini-2.5-flash", contents=messages
+        model=model_name,
+        contents=messages,
+        config=types.GenerateContentConfig(
+            tools=[available_functions],
+            system_instruction=system_prompt,
+            temperature=0,
+            ),
     )
     
     if not response.usage_metadata:
@@ -42,9 +47,11 @@ def main():
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
         print(f"Total tokens: {response.usage_metadata.total_token_count}")
 
-
-
-    print(f"\n{response.text}")
+    if response.function_calls:
+        for function_call in response.function_calls:
+            print(f"Calling function: {function_call.name}({function_call.args})")
+    if response.text:
+        print(f"\n{response.text}")
 
 
 if __name__ == "__main__":
