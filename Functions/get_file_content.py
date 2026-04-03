@@ -35,7 +35,7 @@ def get_file_content(working_directory, file_path):
         return f'Error: File not found or is not a regular file: "{file_path}"'
 
     try:
-        with open(file_path, "r") as file:
+        with open(target_file, "r") as file:
             content = file.read(MAX_CHARS)
             
 
@@ -44,7 +44,7 @@ def get_file_content(working_directory, file_path):
             return content
 
 
-    except Exception:
-        return f'Error: File "{file_path}" could not be read'
+    except Exception as e:
+        return f'Error: File "{file_path}" could not be read \n {e}'
 
         

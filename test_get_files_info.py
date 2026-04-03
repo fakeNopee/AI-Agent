@@ -12,10 +12,10 @@ def test(func):
 
 test_thing = test(get_files_info)
 
-test_thing("calculator", ".")
+test_thing("./calculator", ".")
 
-test_thing("calculator", "pkg")
+test_thing("./calculator", "pkg")
 
-test_thing("calculator", "/bin")
+test_thing("./calculator", "/bin")
 
-test_thing("calculator", "../")
+test_thing("./calculator", "../")

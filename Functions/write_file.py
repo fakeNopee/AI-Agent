@@ -1,20 +1,21 @@
 import os
 from google.genai import types
 
-schema_write_to_file = types.FunctionDeclaration(
-    name="write_to_file",
+schema_write_file = types.FunctionDeclaration(
+    name="write_file",
     description="Overwrites content inside that file with provided content",
     parameters=types.Schema(
         type=types.Type.OBJECT,
         properties={
+            "content": types.Schema(
+                type=types.Type.STRING,
+                description="content that will write to or overwrite content in file",
+            ),
             "file_path": types.Schema(
                 type=types.Type.STRING,
                 description="File path to file, relative to the working directory",
             ),
-            "content": types.Schema(
-                type=types.Type.STRING,
-                description="content that will overwrite content in file",
-            ),
+
         },
     ),
 )
