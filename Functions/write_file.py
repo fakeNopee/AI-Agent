@@ -1,49 +1,22 @@
 import os
-from google.genai import types
+from tempfile import NamedTemporaryFile
+from pathlib import Path
+from .paths import target
 
-schema_write_file = types.FunctionDeclaration(
-    name="write_file",
-    description="Overwrites content inside that file with provided content",
-    parameters=types.Schema(
-        type=types.Type.OBJECT,
-        properties={
-            "content": types.Schema(
-                type=types.Type.STRING,
-                description="content that will write to or overwrite content in file",
-            ),
-            "file_path": types.Schema(
-                type=types.Type.STRING,
-                description="File path to file, relative to the working directory",
-            ),
-
-        },
-    ),
-)
 
 def write_file(working_directory, file_path, content):
-
-    working_directory_abs = os.path.abspath(working_directory)
-    target_file = os.path.normpath(os.path.join(working_directory_abs, file_path))
-    parent_dir = os.path.dirname(target_file)
-
-    # Will be True or False
-    valid_target_file = os.path.commonpath([working_directory_abs, target_file]) == working_directory_abs
-
-    if not valid_target_file:
-        return f'Error: Cannot write to "{file_path}" as it is outside the permitted working directory'
-
-        
-    if os.path.isdir(target_file):
-        return f'Error: Cannot write to "{file_path}" as it is a directory'
-
-
-    
-
-    try:
-        os.makedirs(parent_dir, exist_ok=True)
-        with open(target_file, "w") as file:
-            file.write(content)
-            return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
-
-    except Exception:
-        return f'Error: Cannot write to "{file_path}"'
+    path = target(working_directory, file_path)
+    if path.exists() and not path.is_file():
+        raise ValueError("Expected a regular file")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+        tmp = Path(handle.name)
+        try:
+            handle.write(content.encode("utf-8"))
+            handle.close()
+            if path.exists():
+                tmp.chmod(path.stat().st_mode & 0o777)
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+    return f"Wrote {len(content)} characters to {file_path}"
